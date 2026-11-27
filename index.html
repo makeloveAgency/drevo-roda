@@ -284,7 +284,7 @@ stage.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim)
  if(mouse){const b=tv||v;ease({k:b.k,x:b.x-dx*1.8,y:b.y-dy*1.8})}else{tv=null;v.x-=dx;v.y-=dy;apply()}},{passive:false});
 // перетаскивание с инерцией и щипок
 const pts=new Map();let moved=0,last=null,vel={x:0,y:0},pinch=null,inert;
-stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelAnimationFrame(inert);cancelAnimationFrame(anim);tv=null;moved=0;last={x:e.clientX,y:e.clientY,t:performance.now()};
+let downEl=null;stage.addEventListener('pointerdown',e=>{downEl=e.target;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelAnimationFrame(inert);cancelAnimationFrame(anim);tv=null;moved=0;last={x:e.clientX,y:e.clientY,t:performance.now()};
  if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:v.k}}else stage.classList.add('drag')});
 stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
  if(pts.size===2&&pinch){const[a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(pinch.k*d/pinch.d/v.k,(a.x+b.x)/2,(a.y+b.y)/2);moved+=9;return}
@@ -294,7 +294,7 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size)return
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 // клики: ссылка на другой род, карточка
 function hit(ids){document.querySelectorAll('.card.hit').forEach(c=>c.classList.remove('hit'));ids.forEach(i=>document.getElementById(i)?.classList.add('hit'))}
-stage.addEventListener('click',e=>{if(moved>6)return;const r=e.target.closest('.ref');if(r){const t=fidPos[r.dataset.f];if(t)fly(center(t.x+200,t.y,Math.max(v.k,.8)))}});
+stage.addEventListener('click',e=>{if(moved>6)return;const r=(downEl||e.target).closest('.ref');if(r){const t=fidPos[r.dataset.f];if(t)fly(center(t.x+200,t.y,Math.max(v.k,.8)))}});
 stage.addEventListener('dblclick',e=>{e.preventDefault();zoomTo(2,e.clientX,e.clientY)});
 // клавиатура
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const s=260;
@@ -499,7 +499,7 @@ let fDepth=3;function focusOn(p){if(p)openPP(p);else{pp.hidden=true;document.bod
 document.getElementById('chipX').onclick=()=>focusOn(null);
 document.querySelectorAll('#chipD button').forEach(b=>b.onclick=()=>{fDepth=+b.dataset.d;focusOn(focusP)});
 stage.addEventListener('pointerover',e=>{if(curView==='R'||pts.size||focusP)return;const c=e.target.closest('.card[data-p]');mark(c?lineage(c.dataset.p,3):null,'hv')});
-stage.addEventListener('click',e=>{if(moved>6||curView==='R')return;const c=e.target.closest('.card[data-p]');if(c)focusOn(c.dataset.p===focusP?null:c.dataset.p);else if(focusP)focusOn(null)});
+stage.addEventListener('click',e=>{if(moved>6||curView==='R')return;const c=(downEl&&downEl.closest?downEl:e.target).closest('.card[data-p]');if(c)focusOn(c.dataset.p===focusP?null:c.dataset.p);else if(focusP)focusOn(null)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&focusP)focusOn(null)});
 // ----- переключение видов -----
 const VB={F:document.getElementById('vF'),G:document.getElementById('vG'),R:document.getElementById('vR')};
